@@ -1,0 +1,4 @@
+import { pgTable, text, doublePrecision, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const referralCodes = pgTable('referral_codes', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), code: text('code').notNull(), name: text('name').default('').notNull(), commission_rate: doublePrecision('commission_rate').default(0).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

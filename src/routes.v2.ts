@@ -1,0 +1,68 @@
+// import { Hono } from 'hono';
+
+// import {mergedBannerRoutes} from './main/modules/banners/banner.router';
+
+// // import authRoute from './main/routes/auth.router.v2';
+// // import testRoute from './main/routes/test.router.v2';
+// // import userRoute from './main/routes/user.router.v2';
+// // import playerRoute from './main/routes/player.router.v2';
+// // import affiliateRoute from './main/routes/affiliate.router.v2';
+// // import currencyRoute from './main/routes/currency.router.v2';
+// // import preferenceRoute from './main/routes/preference.router.v2';
+// // import casinoRoute from './main/routes/casino.router.v2';
+// // import gsPayRoute from './main/routes/gs-pay.router.v2';
+// // import agPayRoute from './main/routes/ag-pay.router.v2';
+// // import settingRoute from './main/routes/setting.router.v2';
+// // import nowpayRoute from './main/routes/nowpay.router.v2';
+// // import kycRoute from './main/routes/kyc.router.v2';
+// // import withdrawRoute from './main/routes/withdraw.router.v2';
+// // import transactionRoute from './main/routes/transaction.router.v2';
+// // import bonusRoute from './main/routes/bonus.router.v2';
+// // import notifcationRoute from './main/routes/notification.router.v2';
+// // import depositRoute from './main/routes/deposit.router.v2';
+// // import vipTiersRoute from './main/routes/vip-tiers.router.v2';
+// // import vipLevelRoute from './main/routes/vip-level.router.v2';
+// // import vipSpinPrizeRoute from './main/routes/vip-spin-prize.router.v2';
+// // import vipSpinRoute from './main/routes/vip-spin.router.v2';
+// // import vipBonusRoute from './main/routes/vipBonus.router.v2';
+// // import bannerRoute from './main/routes/banner.router.v2';
+// // import sportRoute from './main/routes/sport.router.v2';
+// // import verifyRoute from './main/routes/verify.router.v2';
+// // import referralCodeRoute from './main/routes/referral-code.router.v2';
+// // import rewardRoute from './main/routes/reward.router.v2';
+// // import helpRoute from './main/routes/help.router.v2';
+
+// const routes = new Hono();
+
+// routes.route('/banners', mergedBannerRoutes);
+// // routes.route('/auth', authRoute);
+// // routes.route('/test', testRoute);
+// // routes.route('/users', userRoute);
+// // routes.route('/player', playerRoute);
+// // routes.route('/affiliate', affiliateRoute);
+// // routes.route('/currency', currencyRoute);
+// // routes.route('/preference', preferenceRoute);
+// // routes.route('/casino', casinoRoute);
+// // routes.route('/gs-pay', gsPayRoute);
+// // routes.route('/ag-pay', agPayRoute);
+// // routes.route('/setting', settingRoute);
+// // routes.route('/nowpay', nowpayRoute);
+// // routes.route('/kyc', kycRoute);
+// // routes.route('/withdraw', withdrawRoute);
+// // routes.route('/transaction', transactionRoute);
+// // routes.route('/bonus', bonusRoute);
+// // routes.route('/notification', notifcationRoute);
+// // routes.route('/deposit', depositRoute);
+// // routes.route('/vip-tiers', vipTiersRoute);
+// // routes.route('/vip-level', vipLevelRoute);
+// // routes.route('/vip-spin-prize', vipSpinPrizeRoute);
+// // routes.route('/vip-spin', vipSpinRoute);
+// // routes.route('/vipBonus', vipBonusRoute);
+// // routes.route('/banner', bannerRoute);
+// // routes.route('/sport', sportRoute);
+// // routes.route('/verify', verifyRoute);
+// // routes.route('/referral-code', referralCodeRoute);
+// // routes.route('/reward', rewardRoute);
+// // routes.route('/help', helpRoute);
+
+// export default routes;

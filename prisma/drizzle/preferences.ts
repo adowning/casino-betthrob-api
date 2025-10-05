@@ -1,0 +1,4 @@
+import { pgTable, text, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const preferences = pgTable('preferences', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), language: text('language').default('en').notNull(), theme: text('theme').default('dark').notNull(), hide_username: boolean('hide_username').default(true).notNull(), max_bet_alert: boolean('max_bet_alert').default(true).notNull(), deposit_email_notify: boolean('deposit_email_notify').default(true).notNull(), withdraw_email_notify: boolean('withdraw_email_notify').default(true).notNull(), marketing_email_notify: boolean('marketing_email_notify').default(true).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

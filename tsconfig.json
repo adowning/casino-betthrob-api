@@ -1,0 +1,49 @@
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "esModuleInterop": true,
+        "target": "es2020",
+        "moduleResolution": "node",
+        "sourceMap": true,
+        "strict": true,
+        "outDir": "dist",
+        "skipLibCheck": true,
+        "baseUrl": ".",
+        "rootDir": ".",
+        "forceConsistentCasingInFileNames": true,
+        "paths": {
+            "src": [
+                "src/*"
+            ],
+            "@/*": [
+                "src/*"
+            ],
+            "@main/*": [
+                "src/main/*"
+            ],
+            "@utils/*": [
+                "src/utils/*"
+            ],
+            "@config/*": [
+                "src/config/*"
+            ],
+            "@middlewares/*": [
+                "src/middlewares/*"
+            ]
+        },
+        "types": [
+            "bun",
+            "node"
+        ],
+        "lib": [
+            "es2020",
+            "dom"
+        ],
+    },
+    "include": [
+        "src/**/**/*.ts"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}

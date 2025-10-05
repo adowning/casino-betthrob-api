@@ -1,0 +1,4 @@
+import { pgTable, text, integer, doublePrecision, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const settings = pgTable('settings', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), name: text('name').default('setting').notNull(), referral_code_count: integer('referral_code_count').default(20).notNull(), referral_commission_rate: doublePrecision('referral_commission_rate').default(0).notNull(), vip_level: jsonb('vip_level').default([{"max": 1, "min": 0, "vip": 0, "name": "iron"}]).notNull(), commission: jsonb('commission').default({"master": 30, "affiliate": 20, "subAffiliate": 10}).notNull(), rates: jsonb('rates').default({"USD": 1}).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

@@ -1,0 +1,4 @@
+import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const affiliates = pgTable('affiliates', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), username: text('username').notNull(), first_name: text('first_name').notNull(), last_name: text('last_name').notNull(), email: text('email').notNull(), referral_code: text('referral_code').notNull(), parent_id: text('parent_id'), path: text('path').array().default([]).notNull(), status: text('status').default('active').notNull(), role: text('role').default('affiliate').notNull(), password: text('password').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

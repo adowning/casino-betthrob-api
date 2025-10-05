@@ -1,0 +1,4 @@
+import { pgTable, text, doublePrecision, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const balances = pgTable('balances', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), currency_id: text('currency_id').notNull(), amount: doublePrecision('amount').default(0).notNull(), pending: doublePrecision('pending').default(0).notNull(), bonus: doublePrecision('bonus').default(0).notNull(), withdrawable: doublePrecision('withdrawable').default(0).notNull(), turnover: doublePrecision('turnover').default(0).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

@@ -1,0 +1,4 @@
+import { pgTable, text, integer, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const providers = pgTable('providers', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), provider: text('provider').notNull(), provider_id: integer('provider_id').notNull(), product_id: integer('product_id').notNull(), product_code: integer('product_code').notNull(), game_type: text('game_type').notNull(), product_title: text('product_title').notNull(), currency: text('currency').array().notNull(), status: text('status').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

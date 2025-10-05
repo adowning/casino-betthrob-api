@@ -1,0 +1,4 @@
+import { pgTable, text, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const notifications = pgTable('notifications', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), title: text('title').notNull(), content: text('content').notNull(), banner: text('banner').default('').notNull(), link: text('link').default('').notNull(), category: text('category').notNull(), status: boolean('status').default(true).notNull(), viewers: text('viewers').array().default([]).notNull(), deleted: text('deleted').array().default([]).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

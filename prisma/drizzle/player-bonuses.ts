@@ -1,0 +1,4 @@
+import { pgTable, text, doublePrecision, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const playerBonuses = pgTable('player_bonuses', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), bonus_id: text('bonus_id').notNull(), amount: doublePrecision('amount').default(0).notNull(), process_amount: doublePrecision('process_amount').default(0).notNull(), goal_amount: doublePrecision('goal_amount').default(0).notNull(), bets_ids: jsonb('bets_ids').default([]).notNull(), status: text('status').default('pending').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

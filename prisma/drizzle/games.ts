@@ -1,0 +1,4 @@
+import { pgTable, text, integer, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const games = pgTable('games', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), game_code: text('game_code').notNull(), game_name: text('game_name').notNull(), game_type: text('game_type').notNull(), image_url: text('image_url').default('').notNull(), own_img: text('own_img').default('').notNull(), product_id: integer('product_id'), product_code: integer('product_code'), support_currency: text('support_currency').array().default([]).notNull(), status: text('status').default('active').notNull(), state: boolean('state').default(true).notNull(), recommend: boolean('recommend').default(false).notNull(), order: integer('order').default(0).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

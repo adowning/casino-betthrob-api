@@ -1,0 +1,4 @@
+import { pgTable, text, integer, doublePrecision, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const agPayinLogs = pgTable('ag-payin-logs', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), deposit_id: text('deposit_id').notNull(), msg: text('msg').default('').notNull(), status: integer('status').notNull(), order_status_desc: text('order_status_desc').default('').notNull(), amount: doublePrecision('amount').default(0).notNull(), real_pay_amount: doublePrecision('real_pay_amount').default(0).notNull(), merchant_order_id: text('merchant_order_id').notNull(), ag_order_id: text('ag_order_id').notNull(), pay_type: integer('pay_type').notNull(), create_time: integer('create_time').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

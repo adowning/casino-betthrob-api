@@ -1,0 +1,4 @@
+import { pgTable, text, doublePrecision, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const vipSpinRewards = pgTable('vip_spin_rewards', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), amount: doublePrecision('amount').default(0).notNull(), claimed: boolean('claimed').default(false).notNull(), currency: text('currency').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

@@ -1,0 +1,4 @@
+import { pgTable, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const kycs = pgTable('kycs', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), front_img: text('front_img').notNull(), back_img: text('back_img').default('').notNull(), type: text('type').default('').notNull(), status: text('status').default('pending').notNull(), reason: text('reason').default('').notNull(), country: jsonb('country'), action_date: timestamp('action_date', { mode: 'date', precision: 3 }), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

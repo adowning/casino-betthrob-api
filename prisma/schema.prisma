@@ -1,0 +1,1066 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/prisma"
+}
+
+generator drizzle {
+  provider = "prisma-generator-drizzle"
+  output   = "./drizzle"
+}
+
+generator fabbrica {
+  provider = "prisma-fabbrica"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model affiliate_logs {
+  id                                               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitor_id                                       String     @db.Uuid
+  child_id                                         String     @db.Uuid
+  referral_code                                    String     @db.VarChar(255)
+  currency                                         String     @db.VarChar(10)
+  bet_amount                                       Float      @default(0)
+  commission_amount                                Float      @default(0)
+  commission_wager                                 Float      @default(0)
+  total_referral_amount                            Float      @default(0)
+  referral_amount                                  Float      @default(0)
+  referral_wager                                   Float      @default(0)
+  last_vip_level_amount                            Float      @default(0)
+  created_at                                       DateTime   @default(now()) @db.Timestamp(6)
+  updated_at                                       DateTime   @default(now()) @db.Timestamp(6)
+  affiliates_affiliate_logs_child_idToaffiliates   affiliates @relation("affiliate_logs_child_idToaffiliates", fields: [child_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "affiliate_logs_child_id_affiliates_id_fk")
+  affiliates_affiliate_logs_invitor_idToaffiliates affiliates @relation("affiliate_logs_invitor_idToaffiliates", fields: [invitor_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "affiliate_logs_invitor_id_affiliates_id_fk")
+
+  @@index([child_id], map: "affiliate_logs_child_id_index")
+  @@index([currency], map: "affiliate_logs_currency_index")
+  @@index([invitor_id], map: "affiliate_logs_invitor_id_index")
+  @@index([referral_code], map: "affiliate_logs_referral_code_index")
+  @@index([invitor_id, child_id, referral_code, currency, created_at, updated_at], map: "affiliate_logs_search_index")
+}
+
+model affiliates {
+  id                                                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                             String           @unique(map: "affiliates_username_unique") @db.VarChar(255)
+  first_name                                           String           @db.VarChar(255)
+  last_name                                            String           @db.VarChar(255)
+  email                                                String           @unique(map: "affiliates_email_unique") @db.VarChar(255)
+  referral_code                                        String           @unique(map: "affiliates_referral_code_unique") @db.VarChar(255)
+  parent_id                                            String?          @db.Uuid
+  path                                                 String[]         @default([])
+  status                                               String           @default("active") @db.VarChar(50)
+  role                                                 String           @default("affiliate") @db.VarChar(50)
+  password                                             String           @db.VarChar(255)
+  created_at                                           DateTime         @default(now()) @db.Timestamp(6)
+  updated_at                                           DateTime         @default(now()) @db.Timestamp(6)
+  affiliate_logs_affiliate_logs_child_idToaffiliates   affiliate_logs[] @relation("affiliate_logs_child_idToaffiliates")
+  affiliate_logs_affiliate_logs_invitor_idToaffiliates affiliate_logs[] @relation("affiliate_logs_invitor_idToaffiliates")
+  affiliates                                           affiliates?      @relation("affiliatesToaffiliates", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "affiliates_parent_id_affiliates_id_fk")
+  other_affiliates                                     affiliates[]     @relation("affiliatesToaffiliates")
+
+  @@index([email], map: "affiliates_email_index")
+  @@index([parent_id], map: "affiliates_parent_id_index")
+  @@index([referral_code], map: "affiliates_referral_code_index")
+  @@index([role], map: "affiliates_role_index")
+  @@index([username, email, parent_id, path, referral_code, status, role, created_at, updated_at], map: "affiliates_search_index")
+  @@index([status], map: "affiliates_status_index")
+}
+
+model ag_categories {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category_name String   @db.VarChar(255)
+  category_code String   @db.VarChar(255)
+  status        String?  @default("active") @db.VarChar(50)
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([category_code], map: "ag_categories_category_code_index")
+  @@index([category_name], map: "ag_categories_category_name_index")
+  @@index([category_name, category_code, status], map: "ag_categories_search_index")
+  @@index([status], map: "ag_categories_status_index")
+  @@map("ag-categories")
+}
+
+model ag_games {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  game_name     String   @db.VarChar(255)
+  game_code     String   @db.VarChar(255)
+  game_type     String?  @default("") @db.VarChar(255)
+  category_code String   @db.VarChar(255)
+  status        Int
+  state         Boolean  @default(true)
+  order         Int      @default(0)
+  recommend     Boolean  @default(false)
+  own_img       String?  @default("") @db.VarChar(255)
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([category_code], map: "ag_games_category_code_index")
+  @@index([game_code], map: "ag_games_game_code_index")
+  @@index([game_name], map: "ag_games_game_name_index")
+  @@index([game_type], map: "ag_games_game_type_index")
+  @@index([recommend], map: "ag_games_recommend_index")
+  @@index([game_name, game_code, game_type, status], map: "ag_games_search_index")
+  @@index([state], map: "ag_games_state_index")
+  @@index([status], map: "ag_games_status_index")
+  @@map("ag-games")
+}
+
+model ag_logs {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  player_unique_id String   @db.Uuid
+  game_code        String   @db.VarChar(255)
+  round_id         String?  @default("") @db.VarChar(255)
+  currency_code    String?  @default("") @db.VarChar(10)
+  type             String?  @default("BET") @db.VarChar(50)
+  status           String?  @default("accept") @db.VarChar(50)
+  order_no         String?  @default("") @db.VarChar(255)
+  bet_amount       Float    @default(0)
+  win_amount       Float    @default(0)
+  is_end           Boolean  @default(false)
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  updated_at       DateTime @default(now()) @db.Timestamp(6)
+  users            users    @relation(fields: [player_unique_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ag-logs_player_unique_id_users_id_fk")
+
+  @@index([bet_amount], map: "ag_logs_bet_amount_index")
+  @@index([currency_code], map: "ag_logs_currency_code_index")
+  @@index([game_code], map: "ag_logs_game_code_index")
+  @@index([is_end], map: "ag_logs_is_end_index")
+  @@index([order_no], map: "ag_logs_order_no_index")
+  @@index([player_unique_id], map: "ag_logs_player_unique_id_index")
+  @@index([round_id], map: "ag_logs_round_id_index")
+  @@index([player_unique_id, game_code, round_id, currency_code, order_no], map: "ag_logs_search_index")
+  @@index([status], map: "ag_logs_status_index")
+  @@index([type], map: "ag_logs_type_index")
+  @@index([win_amount], map: "ag_logs_win_amount_index")
+  @@map("ag-logs")
+}
+
+model ag_payin_logs {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String   @db.Uuid
+  deposit_id        String   @db.Uuid
+  msg               String?  @default("") @db.VarChar(500)
+  status            Int
+  order_status_desc String?  @default("") @db.VarChar(255)
+  amount            Float    @default(0)
+  real_pay_amount   Float    @default(0)
+  merchant_order_id String   @db.VarChar(255)
+  ag_order_id       String   @db.VarChar(255)
+  pay_type          Int
+  create_time       Int
+  created_at        DateTime @default(now()) @db.Timestamp(6)
+  updated_at        DateTime @default(now()) @db.Timestamp(6)
+  deposits          deposits @relation(fields: [deposit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ag-payin-logs_deposit_id_deposits_id_fk")
+  users             users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ag-payin-logs_user_id_users_id_fk")
+
+  @@index([ag_order_id], map: "ag_payin_logs_ag_order_id_index")
+  @@index([amount], map: "ag_payin_logs_amount_index")
+  @@index([pay_type, status, merchant_order_id, ag_order_id, amount], map: "ag_payin_logs_compound_index")
+  @@index([create_time], map: "ag_payin_logs_create_time_index")
+  @@index([created_at], map: "ag_payin_logs_created_at_index")
+  @@index([deposit_id], map: "ag_payin_logs_deposit_id_index")
+  @@index([merchant_order_id], map: "ag_payin_logs_merchant_order_id_index")
+  @@index([pay_type], map: "ag_payin_logs_pay_type_index")
+  @@index([real_pay_amount], map: "ag_payin_logs_real_pay_amount_index")
+  @@index([status], map: "ag_payin_logs_status_index")
+  @@index([updated_at], map: "ag_payin_logs_updated_at_index")
+  @@index([user_id], map: "ag_payin_logs_user_id_index")
+  @@map("ag-payin-logs")
+}
+
+model ag_payout_logs {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String    @db.Uuid
+  withdraw_id        String    @db.Uuid
+  msg                String?   @default("") @db.VarChar(500)
+  status             Int
+  status_desc        String?   @default("") @db.VarChar(255)
+  amount             Float     @default(0)
+  merchant_order_id  String    @db.VarChar(255)
+  ag_order_id        String    @db.VarChar(255)
+  pay_type           Int
+  create_time        Int
+  user_cert          String?   @default("") @db.VarChar(255)
+  user_name          String?   @default("") @db.VarChar(255)
+  validate_user_cert Boolean?  @default(false)
+  created_at         DateTime  @default(now()) @db.Timestamp(6)
+  updated_at         DateTime  @default(now()) @db.Timestamp(6)
+  users              users     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ag-payout-logs_user_id_users_id_fk")
+  withdraws          withdraws @relation(fields: [withdraw_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "ag-payout-logs_withdraw_id_withdraws_id_fk")
+
+  @@index([ag_order_id], map: "ag_payout_logs_ag_order_id_index")
+  @@index([amount], map: "ag_payout_logs_amount_index")
+  @@index([pay_type, status, merchant_order_id, ag_order_id, amount], map: "ag_payout_logs_compound_index")
+  @@index([create_time], map: "ag_payout_logs_create_time_index")
+  @@index([created_at], map: "ag_payout_logs_created_at_index")
+  @@index([merchant_order_id], map: "ag_payout_logs_merchant_order_id_index")
+  @@index([pay_type], map: "ag_payout_logs_pay_type_index")
+  @@index([status], map: "ag_payout_logs_status_index")
+  @@index([updated_at], map: "ag_payout_logs_updated_at_index")
+  @@index([user_cert], map: "ag_payout_logs_user_cert_index")
+  @@index([user_id], map: "ag_payout_logs_user_id_index")
+  @@index([user_name], map: "ag_payout_logs_user_name_index")
+  @@index([validate_user_cert], map: "ag_payout_logs_validate_user_cert_index")
+  @@index([withdraw_id], map: "ag_payout_logs_withdraw_id_index")
+  @@map("ag-payout-logs")
+}
+
+model auth_logs {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  ip         String?  @default("") @db.VarChar(100)
+  user_agent String
+  device     String   @db.VarChar(50)
+  os         String   @default("Unknown") @db.VarChar(100)
+  browser    String   @default("Unknown") @db.VarChar(100)
+  end_reason String?  @default("") @db.VarChar(255)
+  is_live    Boolean  @default(true)
+  country    Json?
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "auth_logs_user_id_users_id_fk")
+
+  @@index([created_at], map: "auth_logs_created_at_index")
+  @@index([device], map: "auth_logs_device_index")
+  @@index([end_reason], map: "auth_logs_end_reason_index")
+  @@index([ip], map: "auth_logs_ip_index")
+  @@index([is_live], map: "auth_logs_is_live_index")
+  @@index([user_id, ip, device, end_reason, created_at, updated_at], map: "auth_logs_user_device_index")
+  @@index([user_id], map: "auth_logs_user_id_index")
+}
+
+model balances {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String     @db.Uuid
+  currency_id  String     @db.Uuid
+  amount       Float      @default(0)
+  pending      Float      @default(0)
+  bonus        Float      @default(0)
+  withdrawable Float      @default(0)
+  turnover     Float      @default(0)
+  created_at   DateTime   @default(now()) @db.Timestamp(6)
+  updated_at   DateTime   @default(now()) @db.Timestamp(6)
+  currencies   currencies @relation(fields: [currency_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "balances_currency_id_currencies_id_fk")
+  users        users      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "balances_user_id_users_id_fk")
+  deposits     deposits[]
+
+  @@index([amount], map: "balances_amount_index")
+  @@index([created_at], map: "balances_created_at_index")
+  @@index([currency_id], map: "balances_currency_id_index")
+  @@index([turnover], map: "balances_turnover_index")
+  @@index([updated_at], map: "balances_updated_at_index")
+  @@index([user_id, currency_id], map: "balances_user_currency_index")
+  @@index([user_id], map: "balances_user_id_index")
+}
+
+model banners {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  image      String   @db.VarChar(500)
+  order      Int      @default(0)
+  status     Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([order, created_at, updated_at], map: "banners_order_index")
+  @@index([order, status], map: "banners_order_status_index")
+  @@index([status], map: "banners_status_index")
+}
+
+model bonuses {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String           @db.VarChar(255)
+  description     String
+  option          String           @db.VarChar(100)
+  percent         Float            @default(0)
+  multiply        Float            @default(0)
+  bonus_cap       Float            @default(0)
+  min_bet         Float            @default(0)
+  max_bet         Float            @default(0)
+  slot            Boolean
+  casino          Boolean
+  status          Boolean
+  auto_calc       Boolean
+  expire_date     DateTime         @db.Timestamp(6)
+  is_expired      Boolean          @default(false)
+  banner          String           @db.VarChar(500)
+  particular_data Json?
+  created_at      DateTime         @default(now()) @db.Timestamp(6)
+  updated_at      DateTime         @default(now()) @db.Timestamp(6)
+  player_bonuses  player_bonuses[]
+
+  @@index([casino], map: "bonuses_casino_index")
+  @@index([expire_date], map: "bonuses_expire_date_index")
+  @@index([is_expired], map: "bonuses_is_expired_index")
+  @@index([name], map: "bonuses_name_index")
+  @@index([slot], map: "bonuses_slot_index")
+  @@index([status, expire_date, is_expired, created_at, updated_at], map: "bonuses_status_expire_isexpired_index")
+  @@index([status], map: "bonuses_status_index")
+}
+
+model casino_logs {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  member_account   String   @db.Uuid
+  product_code     Int
+  game_type        String   @db.VarChar(255)
+  game_code        String?  @default("") @db.VarChar(255)
+  round_id         String?  @default("") @db.VarChar(255)
+  channel_code     String?  @default("") @db.VarChar(255)
+  action           String?  @default("") @db.VarChar(255)
+  wager_code       String?  @default("") @db.VarChar(255)
+  wager_status     String?  @default("") @db.VarChar(255)
+  wager_type       String?  @default("") @db.VarChar(255)
+  currency         String?  @default("") @db.VarChar(10)
+  amount           Float    @default(0)
+  bet_amount       Float    @default(0)
+  valid_bet_amount Float    @default(0)
+  prize_amount     Float    @default(0)
+  tip_amount       Float    @default(0)
+  settled_at       Int?     @default(0)
+  created_at       Int?     @default(0)
+  updated_at       DateTime @default(now()) @db.Timestamp(6)
+  payload          Json?    @default("{}")
+  users            users    @relation(fields: [member_account], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "casino-logs_member_account_users_id_fk")
+
+  @@index([amount], map: "casino_logs_amount_index")
+  @@index([bet_amount], map: "casino_logs_bet_amount_index")
+  @@index([currency], map: "casino_logs_currency_index")
+  @@index([game_code], map: "casino_logs_game_code_index")
+  @@index([game_type], map: "casino_logs_game_type_index")
+  @@index([member_account], map: "casino_logs_member_account_index")
+  @@index([product_code], map: "casino_logs_product_code_index")
+  @@index([round_id], map: "casino_logs_round_id_index")
+  @@index([member_account, product_code, game_type, game_code, round_id, wager_code], map: "casino_logs_search_index")
+  @@index([wager_code], map: "casino_logs_wager_code_index")
+  @@index([wager_status], map: "casino_logs_wager_status_index")
+  @@map("casino-logs")
+}
+
+model currencies {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String      @db.VarChar(10)
+  name       String      @db.VarChar(100)
+  symbol     String?     @db.VarChar(10)
+  created_at DateTime    @default(now()) @db.Timestamp(6)
+  updated_at DateTime    @default(now()) @db.Timestamp(6)
+  balances   balances[]
+  deposits   deposits[]
+  users      users[]
+  withdraws  withdraws[]
+}
+
+model deposits {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String                @db.Uuid
+  currency_id         String                @db.Uuid
+  balance_id          String?               @db.Uuid
+  currency            String                @db.VarChar(50)
+  amount              Float                 @default(0)
+  actually_amount     Float                 @default(0)
+  status              String                @db.VarChar(50)
+  payin_type          String                @db.VarChar(100)
+  description         String?               @default("") @db.VarChar(255)
+  gateway_order_id    String?               @default("") @db.VarChar(255)
+  data                Json?                 @default("{}")
+  created_at          DateTime              @default(now()) @db.Timestamp(6)
+  updated_at          DateTime              @default(now()) @db.Timestamp(6)
+  ag_payin_logs       ag_payin_logs[]
+  balances            balances?             @relation(fields: [balance_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deposits_balance_id_balances_id_fk")
+  currencies          currencies            @relation(fields: [currency_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deposits_currency_id_currencies_id_fk")
+  users               users                 @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deposits_user_id_users_id_fk")
+  gs_pay_deposit_logs gs_pay_deposit_logs[]
+  nowpay_deposit_logs nowpay_deposit_logs[]
+
+  @@index([actually_amount], map: "deposits_actually_amount_index")
+  @@index([amount], map: "deposits_amount_index")
+  @@index([balance_id], map: "deposits_balance_id_index")
+  @@index([created_at], map: "deposits_created_at_index")
+  @@index([currency_id], map: "deposits_currency_id_index")
+  @@index([currency], map: "deposits_currency_index")
+  @@index([gateway_order_id], map: "deposits_gateway_order_id_index")
+  @@index([payin_type], map: "deposits_payin_type_index")
+  @@index([status], map: "deposits_status_index")
+  @@index([updated_at], map: "deposits_updated_at_index")
+  @@index([user_id, currency_id, status], map: "deposits_user_currency_status_index")
+  @@index([user_id], map: "deposits_user_id_index")
+}
+
+model games {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  game_code        String   @db.VarChar(255)
+  game_name        String   @db.VarChar(255)
+  game_type        String   @db.VarChar(255)
+  image_url        String?  @default("") @db.VarChar(500)
+  own_img          String?  @default("") @db.VarChar(255)
+  product_id       Int?
+  product_code     Int?
+  support_currency String[] @default([])
+  status           String?  @default("active") @db.VarChar(50)
+  state            Boolean  @default(true)
+  recommend        Boolean  @default(false)
+  order            Int      @default(0)
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  updated_at       DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([game_code], map: "games_game_code_index")
+  @@index([game_name], map: "games_game_name_index")
+  @@index([game_type], map: "games_game_type_index")
+  @@index([order], map: "games_order_index")
+  @@index([product_code], map: "games_product_code_index")
+  @@index([product_id], map: "games_product_id_index")
+  @@index([recommend], map: "games_recommend_index")
+  @@index([game_code, game_type, product_id, product_code, status], map: "games_search_index")
+  @@index([state], map: "games_state_index")
+  @@index([status], map: "games_status_index")
+}
+
+model gs_pay_deposit_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  deposit_id    String   @db.Uuid
+  merchant_ref  String   @db.VarChar(255)
+  system_ref    String   @db.VarChar(255)
+  amount        Float    @default(0)
+  fee           Float    @default(0)
+  pay_amount    Float    @default(0)
+  status        Int
+  success_time  String?  @default("") @db.VarChar(50)
+  payurl        String?  @default("") @db.VarChar(500)
+  extend_params String?  @default("") @db.VarChar(500)
+  product       String   @db.VarChar(100)
+  product_ref   String?  @default("") @db.VarChar(255)
+  fiat_currency String?  @default("") @db.VarChar(50)
+  extra         Json?    @default("{}")
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+  deposits      deposits @relation(fields: [deposit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "gs-pay-deposit-logs_deposit_id_deposits_id_fk")
+  users         users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "gs-pay-deposit-logs_user_id_users_id_fk")
+
+  @@index([amount], map: "gs_pay_deposit_logs_amount_index")
+  @@index([user_id, deposit_id, merchant_ref, system_ref, amount, fee, status, success_time, product], map: "gs_pay_deposit_logs_compound_index")
+  @@index([created_at], map: "gs_pay_deposit_logs_created_at_index")
+  @@index([deposit_id], map: "gs_pay_deposit_logs_deposit_id_index")
+  @@index([fee], map: "gs_pay_deposit_logs_fee_index")
+  @@index([fiat_currency], map: "gs_pay_deposit_logs_fiat_currency_index")
+  @@index([merchant_ref], map: "gs_pay_deposit_logs_merchant_ref_index")
+  @@index([product], map: "gs_pay_deposit_logs_product_index")
+  @@index([status], map: "gs_pay_deposit_logs_status_index")
+  @@index([system_ref], map: "gs_pay_deposit_logs_system_ref_index")
+  @@index([updated_at], map: "gs_pay_deposit_logs_updated_at_index")
+  @@index([user_id], map: "gs_pay_deposit_logs_user_id_index")
+  @@map("gs-pay-deposit-logs")
+}
+
+model gs_pay_withdraw_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  merchant_ref  String   @db.VarChar(255)
+  system_ref    String   @db.VarChar(255)
+  amount        Float    @default(0)
+  fee           Float    @default(0)
+  pay_amount    Float    @default(0)
+  status        Int
+  success_time  String?  @default("") @db.VarChar(50)
+  extend_params String?  @default("") @db.VarChar(500)
+  product       String   @db.VarChar(100)
+  product_ref   String?  @default("") @db.VarChar(255)
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+  users         users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "gs-pay-withdraw-logs_user_id_users_id_fk")
+
+  @@index([amount], map: "gs_pay_withdraw_logs_amount_index")
+  @@index([user_id, merchant_ref, system_ref, amount, fee, status, success_time], map: "gs_pay_withdraw_logs_compound_index")
+  @@index([created_at], map: "gs_pay_withdraw_logs_created_at_index")
+  @@index([fee], map: "gs_pay_withdraw_logs_fee_index")
+  @@index([merchant_ref], map: "gs_pay_withdraw_logs_merchant_ref_index")
+  @@index([product], map: "gs_pay_withdraw_logs_product_index")
+  @@index([status], map: "gs_pay_withdraw_logs_status_index")
+  @@index([system_ref], map: "gs_pay_withdraw_logs_system_ref_index")
+  @@index([updated_at], map: "gs_pay_withdraw_logs_updated_at_index")
+  @@index([user_id], map: "gs_pay_withdraw_logs_user_id_index")
+  @@map("gs-pay-withdraw-logs")
+}
+
+model helps {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug       String   @db.VarChar(255)
+  title      String   @db.VarChar(500)
+  lang       String   @db.VarChar(10)
+  content    String
+  status     Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([slug, lang, status], map: "helps_slug_lang_status_unique")
+}
+
+model kycs {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  front_img   String    @db.VarChar(500)
+  back_img    String?   @default("") @db.VarChar(500)
+  type        String?   @default("") @db.VarChar(100)
+  status      String    @default("pending") @db.VarChar(50)
+  reason      String?   @default("")
+  country     Json?
+  action_date DateTime? @db.Timestamp(6)
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  updated_at  DateTime  @default(now()) @db.Timestamp(6)
+  users       users     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "kycs_user_id_users_id_fk")
+
+  @@index([user_id, created_at, updated_at], map: "kycs_user_index")
+}
+
+model notifications {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String   @db.VarChar(500)
+  content    String
+  banner     String?  @default("") @db.VarChar(500)
+  link       String?  @default("") @db.VarChar(500)
+  category   String   @db.VarChar(100)
+  status     Boolean  @default(true)
+  viewers    String[] @default([])
+  deleted    String[] @default([])
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([created_at, updated_at], map: "notifications_time_index")
+}
+
+model nowpay_currencies {
+  id              Int      @id
+  code            String   @db.VarChar(255)
+  name            String   @db.VarChar(255)
+  enable          Boolean
+  common          Boolean  @default(false)
+  wallet_regex    String   @db.VarChar(500)
+  priority        Int
+  extra_id_exists Boolean
+  extra_id_regex  String?  @default("") @db.VarChar(500)
+  logo_url        String   @db.VarChar(500)
+  track           Boolean
+  cg_id           String   @db.VarChar(255)
+  is_maxlimit     Boolean
+  with_code       Boolean  @default(false)
+  with_name       Boolean  @default(false)
+  with_cgId       Boolean  @default(false)
+  status          Boolean  @default(false)
+  rate_code       String?  @default("") @db.VarChar(255)
+  network         String?  @default("") @db.VarChar(255)
+  usd             Float    @default(0)
+  created_at      DateTime @default(now()) @db.Timestamp(6)
+  updated_at      DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([cg_id], map: "nowpay_currencies_cg_id_index")
+  @@index([code], map: "nowpay_currencies_code_index")
+  @@index([enable], map: "nowpay_currencies_enable_index")
+  @@index([name], map: "nowpay_currencies_name_index")
+  @@index([network], map: "nowpay_currencies_network_index")
+  @@index([priority], map: "nowpay_currencies_priority_index")
+  @@index([status], map: "nowpay_currencies_status_index")
+  @@map("nowpay-currencies")
+}
+
+model nowpay_deposit_logs {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                  String   @db.Uuid
+  deposit_id               String   @db.Uuid
+  payment_id               String   @db.VarChar(255)
+  payment_status           String   @db.VarChar(100)
+  pay_address              String   @db.VarChar(500)
+  price_amount             Float    @default(0)
+  price_currency           String   @db.VarChar(50)
+  pay_amount               Float    @default(0)
+  amount_received          Float    @default(0)
+  pay_currency             String   @db.VarChar(50)
+  order_id                 String   @db.VarChar(255)
+  order_description        String   @db.VarChar(500)
+  purchase_id              String   @db.VarChar(255)
+  payin_extra_id           String?  @default("") @db.VarChar(255)
+  ipn_callback_url         String   @db.VarChar(500)
+  customer_email           String?  @default("") @db.VarChar(255)
+  smart_contract           String?  @default("") @db.VarChar(255)
+  network                  String?  @default("") @db.VarChar(100)
+  network_precision        String?  @default("") @db.VarChar(50)
+  time_limit               String?  @default("") @db.VarChar(50)
+  expiration_estimate_date String   @db.VarChar(50)
+  valid_until              String   @db.VarChar(50)
+  burning_percent          String?  @default("") @db.VarChar(50)
+  is_fixed_rate            Boolean
+  is_fee_paid_by_user      Boolean
+  type                     String   @db.VarChar(100)
+  product                  String   @db.VarChar(100)
+  origin_ip                String   @db.VarChar(100)
+  created_at               DateTime @default(now()) @db.Timestamp(6)
+  updated_at               DateTime @default(now()) @db.Timestamp(6)
+  deposits                 deposits @relation(fields: [deposit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "nowpay-deposit-logs_deposit_id_deposits_id_fk")
+  users                    users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "nowpay-deposit-logs_user_id_users_id_fk")
+
+  @@index([created_at], map: "nowpay_deposit_logs_created_at_index")
+  @@index([deposit_id], map: "nowpay_deposit_logs_deposit_id_index")
+  @@index([network], map: "nowpay_deposit_logs_network_index")
+  @@index([order_id], map: "nowpay_deposit_logs_order_id_index")
+  @@index([origin_ip], map: "nowpay_deposit_logs_origin_ip_index")
+  @@index([pay_address], map: "nowpay_deposit_logs_pay_address_index")
+  @@index([payment_id], map: "nowpay_deposit_logs_payment_id_index")
+  @@index([payment_status], map: "nowpay_deposit_logs_payment_status_index")
+  @@index([product], map: "nowpay_deposit_logs_product_index")
+  @@index([purchase_id], map: "nowpay_deposit_logs_purchase_id_index")
+  @@index([type], map: "nowpay_deposit_logs_type_index")
+  @@index([updated_at], map: "nowpay_deposit_logs_updated_at_index")
+  @@index([user_id], map: "nowpay_deposit_logs_user_id_index")
+  @@index([user_id, payment_id, payment_status], map: "nowpay_deposit_logs_user_payment_status_index")
+  @@map("nowpay-deposit-logs")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model nowpay_withdraw_logs {
+  id                  String   @db.VarChar(255)
+  user_id             String   @db.Uuid
+  address             String   @db.VarChar(500)
+  amount              Float    @default(0)
+  currency            String   @db.VarChar(50)
+  extra_id            String?  @default("") @db.VarChar(255)
+  fee                 Float    @default(0)
+  hash                String?  @default("") @db.VarChar(255)
+  batch_withdrawal_id String?  @default("") @db.VarChar(255)
+  status              String?  @default("CREATING") @db.VarChar(100)
+  error               String?  @default("") @db.VarChar(500)
+  requested_at        String?  @default("") @db.VarChar(50)
+  created_at          DateTime @default(now()) @db.Timestamp(6)
+  updated_at          DateTime @default(now()) @db.Timestamp(6)
+  users               users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "nowpay-withdraw-logs_user_id_users_id_fk")
+
+  @@index([address], map: "nowpay_withdraw_logs_address_index")
+  @@index([amount], map: "nowpay_withdraw_logs_amount_index")
+  @@index([batch_withdrawal_id], map: "nowpay_withdraw_logs_batch_withdrawal_id_index")
+  @@index([created_at], map: "nowpay_withdraw_logs_created_at_index")
+  @@index([currency], map: "nowpay_withdraw_logs_currency_index")
+  @@index([extra_id], map: "nowpay_withdraw_logs_extra_id_index")
+  @@index([hash], map: "nowpay_withdraw_logs_hash_index")
+  @@index([status], map: "nowpay_withdraw_logs_status_index")
+  @@index([updated_at], map: "nowpay_withdraw_logs_updated_at_index")
+  @@index([user_id], map: "nowpay_withdraw_logs_user_id_index")
+  @@index([user_id, address, amount, batch_withdrawal_id, currency, extra_id, id, status, requested_at, created_at, updated_at], map: "nowpay_withdraw_logs_user_withdrawal_index")
+  @@index([id], map: "nowpay_withdraw_logs_withdraw_id_index")
+  @@map("nowpay-withdraw-logs")
+  @@ignore
+}
+
+model otps {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String?  @db.Uuid
+  code        String   @db.VarChar(50)
+  type        String   @db.VarChar(100)
+  data        String
+  is_expired  Boolean  @default(false)
+  expire_time DateTime @db.Timestamp(6)
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  updated_at  DateTime @default(now()) @db.Timestamp(6)
+  users       users?   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "otps_user_id_users_id_fk")
+
+  @@index([code], map: "otps_code_index")
+  @@index([expire_time], map: "otps_expire_time_index")
+  @@index([is_expired], map: "otps_is_expired_index")
+  @@index([type], map: "otps_type_index")
+  @@index([user_id, code, type, expire_time, is_expired], map: "otps_user_code_type_index")
+  @@index([user_id], map: "otps_user_id_index")
+}
+
+model password_logs {
+  id                                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                             String   @db.Uuid
+  actor_id                            String   @db.Uuid
+  ip                                  String?  @default("") @db.VarChar(100)
+  user_agent                          String
+  device                              String   @db.VarChar(50)
+  os                                  String   @default("Unknown") @db.VarChar(100)
+  browser                             String   @default("Unknown") @db.VarChar(100)
+  country                             Json?
+  created_at                          DateTime @default(now()) @db.Timestamp(6)
+  updated_at                          DateTime @default(now()) @db.Timestamp(6)
+  users_password_logs_actor_idTousers users    @relation("password_logs_actor_idTousers", fields: [actor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "password_logs_actor_id_users_id_fk")
+  users_password_logs_user_idTousers  users    @relation("password_logs_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "password_logs_user_id_users_id_fk")
+
+  @@index([actor_id], map: "password_logs_actor_id_index")
+  @@index([created_at], map: "password_logs_created_at_index")
+  @@index([device], map: "password_logs_device_index")
+  @@index([ip], map: "password_logs_ip_index")
+  @@index([user_id, actor_id, ip, device, created_at, updated_at], map: "password_logs_user_actor_index")
+  @@index([user_id], map: "password_logs_user_id_index")
+}
+
+model player_bonuses {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String   @db.Uuid
+  bonus_id       String   @db.Uuid
+  amount         Float    @default(0)
+  process_amount Float    @default(0)
+  goal_amount    Float    @default(0)
+  bets_ids       Json     @default("[]")
+  status         String   @default("pending") @db.VarChar(50)
+  created_at     DateTime @default(now()) @db.Timestamp(6)
+  updated_at     DateTime @default(now()) @db.Timestamp(6)
+  bonuses        bonuses  @relation(fields: [bonus_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "player_bonuses_bonus_id_bonuses_id_fk")
+  users          users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "player_bonuses_user_id_users_id_fk")
+
+  @@index([bonus_id], map: "player_bonuses_bonus_id_index")
+  @@index([goal_amount], map: "player_bonuses_goal_amount_index")
+  @@index([process_amount], map: "player_bonuses_process_amount_index")
+  @@index([status], map: "player_bonuses_status_index")
+  @@index([status, user_id, bonus_id, process_amount, goal_amount, created_at, updated_at], map: "player_bonuses_status_user_bonus_index")
+  @@index([user_id], map: "player_bonuses_user_id_index")
+}
+
+model preferences {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                String   @db.Uuid
+  language               String   @default("en") @db.VarChar(10)
+  theme                  String   @default("dark") @db.VarChar(50)
+  hide_username          Boolean  @default(true)
+  max_bet_alert          Boolean  @default(true)
+  deposit_email_notify   Boolean  @default(true)
+  withdraw_email_notify  Boolean  @default(true)
+  marketing_email_notify Boolean  @default(true)
+  created_at             DateTime @default(now()) @db.Timestamp(6)
+  updated_at             DateTime @default(now()) @db.Timestamp(6)
+  users                  users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "preferences_user_id_users_id_fk")
+
+  @@index([hide_username], map: "preferences_hide_username_index")
+  @@index([language], map: "preferences_language_index")
+  @@index([max_bet_alert], map: "preferences_max_bet_alert_index")
+  @@index([theme], map: "preferences_theme_index")
+  @@index([user_id], map: "preferences_user_id_index")
+}
+
+model providers {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider      String   @db.VarChar(255)
+  provider_id   Int
+  product_id    Int
+  product_code  Int
+  game_type     String   @db.VarChar(255)
+  product_title String   @db.VarChar(255)
+  currency      String[]
+  status        String   @db.VarChar(50)
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([game_type], map: "providers_game_type_index")
+  @@index([product_code], map: "providers_product_code_index")
+  @@index([product_id], map: "providers_product_id_index")
+  @@index([provider_id], map: "providers_provider_id_index")
+  @@index([provider], map: "providers_provider_index")
+  @@index([provider, currency, status, provider_id, product_id, product_code, game_type], map: "providers_search_index")
+  @@index([status], map: "providers_status_index")
+}
+
+model referral_codes {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String   @db.Uuid
+  code            String   @unique(map: "referral_codes_code_unique") @db.VarChar(255)
+  name            String   @default("") @db.VarChar(255)
+  commission_rate Float    @default(0)
+  created_at      DateTime @default(now()) @db.Timestamp(6)
+  updated_at      DateTime @default(now()) @db.Timestamp(6)
+  users           users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "referral_codes_user_id_users_id_fk")
+
+  @@index([commission_rate], map: "referral_codes_commission_rate_index")
+  @@index([name], map: "referral_codes_name_index")
+  @@index([user_id, commission_rate], map: "referral_codes_user_commission_index")
+  @@index([user_id], map: "referral_codes_user_id_index")
+}
+
+model sessions {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  token        String   @db.VarChar(500)
+  expired_time DateTime @db.Timestamp(6)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+  updated_at   DateTime @default(now()) @db.Timestamp(6)
+  users        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
+
+  @@index([expired_time], map: "sessions_expired_time_index")
+  @@index([token], map: "sessions_token_index")
+  @@index([user_id], map: "sessions_user_id_index")
+  @@index([user_id, token, created_at, updated_at], map: "sessions_user_token_index")
+}
+
+model settings {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                     String   @default("setting") @db.VarChar(255)
+  referral_code_count      Int      @default(20)
+  referral_commission_rate Float    @default(0)
+  vip_level                Json     @default("[{\"max\": 1, \"min\": 0, \"vip\": 0, \"name\": \"iron\"}]")
+  commission               Json     @default("{\"master\": 30, \"affiliate\": 20, \"subAffiliate\": 10}")
+  rates                    Json     @default("{\"USD\": 1}")
+  created_at               DateTime @default(now()) @db.Timestamp(6)
+  updated_at               DateTime @default(now()) @db.Timestamp(6)
+}
+
+model sports {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  image         String?  @default("sports.png") @db.VarChar(255)
+  provider      String   @db.VarChar(255)
+  game_type     String   @db.VarChar(255)
+  product_title String   @db.VarChar(255)
+  provider_id   Int
+  product_id    Int
+  product_code  Int
+  currency      String[]
+  status        String   @db.VarChar(50)
+  state         Boolean  @default(true)
+  order         Int      @default(0)
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  updated_at    DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([game_type], map: "sports_game_type_index")
+  @@index([order], map: "sports_order_index")
+  @@index([product_code], map: "sports_product_code_index")
+  @@index([product_id], map: "sports_product_id_index")
+  @@index([provider_id], map: "sports_provider_id_index")
+  @@index([provider], map: "sports_provider_index")
+  @@index([provider, currency, status, provider_id, product_id, product_code, game_type], map: "sports_search_index")
+  @@index([state], map: "sports_state_index")
+  @@index([status], map: "sports_status_index")
+}
+
+model transactions {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String   @db.Uuid
+  related_id       String?  @db.VarChar(255)
+  tnx_id           String?  @default("") @db.VarChar(255)
+  amount           Float    @default(0)
+  before_amount    Float    @default(0)
+  after_amount     Float    @default(0)
+  currency_name    String   @db.VarChar(50)
+  type             String   @db.VarChar(100)
+  type_description String?  @default("") @db.VarChar(255)
+  game_name        String?  @default("") @db.VarChar(255)
+  game_id          String?  @default("") @db.VarChar(255)
+  path             Json?    @default("[]")
+  category         String?  @default("") @db.VarChar(100)
+  provider         String?  @default("") @db.VarChar(100)
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  updated_at       DateTime @default(now()) @db.Timestamp(6)
+  users            users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "transactions_user_id_users_id_fk")
+
+  @@index([after_amount], map: "transactions_after_amount_index")
+  @@index([amount], map: "transactions_amount_index")
+  @@index([before_amount], map: "transactions_before_amount_index")
+  @@index([category], map: "transactions_category_index")
+  @@index([created_at], map: "transactions_created_at_index")
+  @@index([currency_name], map: "transactions_currency_name_index")
+  @@index([game_id], map: "transactions_game_id_index")
+  @@index([game_name], map: "transactions_game_name_index")
+  @@index([provider], map: "transactions_provider_index")
+  @@index([type], map: "transactions_type_index")
+  @@index([updated_at], map: "transactions_updated_at_index")
+  @@index([user_id, currency_name, type], map: "transactions_user_currency_type_index")
+  @@index([user_id], map: "transactions_user_id_index")
+}
+
+model users {
+  id                                          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                    String                 @unique(map: "users_username_unique") @db.VarChar(255)
+  email                                       String                 @db.VarChar(255)
+  phone                                       String?                @default("") @db.VarChar(50)
+  first_name                                  String?                @default("") @db.VarChar(255)
+  last_name                                   String?                @default("") @db.VarChar(255)
+  currency_id                                 String?                @db.Uuid
+  country                                     Json?
+  email_verified                              Boolean                @default(false)
+  phone_verified                              Boolean                @default(false)
+  kyc_verified                                Boolean                @default(false)
+  deposit_count                               Int                    @default(0)
+  currency                                    String                 @db.VarChar(10)
+  invitor_id                                  String?                @db.Uuid
+  invite_code                                 String?                @db.VarChar(255)
+  path                                        Json                   @default("[]")
+  avatar                                      String                 @default("avatar1.png") @db.VarChar(255)
+  status                                      String                 @default("active") @db.VarChar(50)
+  role                                        String                 @default("user") @db.VarChar(50)
+  password                                    String                 @db.VarChar(255)
+  referral_init                               Boolean                @default(false)
+  affiliate_init                              Boolean                @default(false)
+  created_at                                  DateTime               @default(now()) @db.Timestamp(6)
+  updated_at                                  DateTime               @default(now()) @db.Timestamp(6)
+  ag_logs                                     ag_logs[]
+  ag_payin_logs                               ag_payin_logs[]
+  ag_payout_logs                              ag_payout_logs[]
+  auth_logs                                   auth_logs[]
+  balances                                    balances[]
+  casino_logs                                 casino_logs[]
+  deposits                                    deposits[]
+  gs_pay_deposit_logs                         gs_pay_deposit_logs[]
+  gs_pay_withdraw_logs                        gs_pay_withdraw_logs[]
+  kycs                                        kycs[]
+  nowpay_deposit_logs                         nowpay_deposit_logs[]
+  nowpay_withdraw_logs                        nowpay_withdraw_logs[] @ignore
+  otps                                        otps[]
+  password_logs_password_logs_actor_idTousers password_logs[]        @relation("password_logs_actor_idTousers")
+  password_logs_password_logs_user_idTousers  password_logs[]        @relation("password_logs_user_idTousers")
+  player_bonuses                              player_bonuses[]
+  preferences                                 preferences[]
+  referral_codes                              referral_codes[]
+  sessions                                    sessions[]
+  transactions                                transactions[]
+  currencies                                  currencies?            @relation(fields: [currency_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_currency_id_currencies_id_fk")
+  users                                       users?                 @relation("usersTousers", fields: [invitor_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "users_invitor_id_users_id_fk")
+  other_users                                 users[]                @relation("usersTousers")
+  vip_cashbacks                               vip_cashbacks[]
+  vip_level_up_bonuses                        vip_level_up_bonuses[]
+  vip_spin_rewards                            vip_spin_rewards[]
+  withdraws                                   withdraws[]
+
+  @@index([currency], map: "users_currency_index")
+  @@index([deposit_count], map: "users_deposit_count_index")
+  @@index([email], map: "users_email_index")
+  @@index([invite_code], map: "users_invite_code_index")
+  @@index([invitor_id], map: "users_invitor_index")
+  @@index([phone], map: "users_phone_index")
+  @@index([role], map: "users_role_index")
+  @@index([username, email, phone, status, invitor_id, invite_code, email_verified, phone_verified, kyc_verified, deposit_count, currency, created_at, updated_at], map: "users_search_index")
+  @@index([status], map: "users_status_index")
+  @@index([email_verified, phone_verified, kyc_verified], map: "users_verification_index")
+}
+
+model vip_cashbacks {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  tiers_name String   @db.VarChar(255)
+  amount     Float    @default(0)
+  claimed    Boolean  @default(false)
+  currency   String   @db.VarChar(10)
+  type       String   @db.VarChar(50)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vip_cashbacks_user_id_users_id_fk")
+
+  @@index([amount], map: "vip_cashbacks_amount_index")
+  @@index([claimed], map: "vip_cashbacks_claimed_index")
+  @@index([currency], map: "vip_cashbacks_currency_index")
+  @@index([user_id, amount, currency, type, claimed, created_at, updated_at], map: "vip_cashbacks_search_index")
+  @@index([tiers_name], map: "vip_cashbacks_tiers_name_index")
+  @@index([type], map: "vip_cashbacks_type_index")
+  @@index([user_id], map: "vip_cashbacks_user_id_index")
+}
+
+model vip_level_up_bonuses {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  claimed    Boolean
+  amount     Float    @default(0)
+  level_name String   @db.VarChar(255)
+  level_xp   Int
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vip_level_up_bonuses_user_id_users_id_fk")
+
+  @@index([amount], map: "vip_level_up_bonuses_amount_index")
+  @@index([claimed], map: "vip_level_up_bonuses_claimed_index")
+  @@index([level_name], map: "vip_level_up_bonuses_level_name_index")
+  @@index([level_xp], map: "vip_level_up_bonuses_level_xp_index")
+  @@index([user_id, claimed, amount, level_xp, level_name, created_at, updated_at], map: "vip_level_up_bonuses_search_index")
+  @@index([user_id], map: "vip_level_up_bonuses_user_id_index")
+}
+
+model vip_levels {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_id  String    @db.Uuid
+  level_name String    @db.VarChar(255)
+  xp         Int
+  created_at DateTime  @default(now()) @db.Timestamp(6)
+  updated_at DateTime  @default(now()) @db.Timestamp(6)
+  vip_tiers  vip_tiers @relation(fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vip_levels_parent_id_vip_tiers_id_fk")
+
+  @@index([level_name], map: "vip_levels_level_name_index")
+  @@index([parent_id], map: "vip_levels_parent_id_index")
+  @@index([level_name, xp, created_at, updated_at], map: "vip_levels_search_index")
+  @@index([xp], map: "vip_levels_xp_index")
+}
+
+model vip_spin_prizes {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tiers_id   String    @db.Uuid
+  prizes     Json
+  created_at DateTime  @default(now()) @db.Timestamp(6)
+  updated_at DateTime  @default(now()) @db.Timestamp(6)
+  vip_tiers  vip_tiers @relation(fields: [tiers_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vip_spin_prizes_tiers_id_vip_tiers_id_fk")
+
+  @@index([tiers_id, created_at, updated_at], map: "vip_spin_prizes_search_index")
+  @@index([tiers_id], map: "vip_spin_prizes_tiers_id_index")
+}
+
+model vip_spin_rewards {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  amount     Float    @default(0)
+  claimed    Boolean  @default(false)
+  currency   String   @db.VarChar(10)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vip_spin_rewards_user_id_users_id_fk")
+
+  @@index([amount], map: "vip_spin_rewards_amount_index")
+  @@index([claimed], map: "vip_spin_rewards_claimed_index")
+  @@index([currency], map: "vip_spin_rewards_currency_index")
+  @@index([user_id, amount, currency, claimed, created_at, updated_at], map: "vip_spin_rewards_search_index")
+  @@index([user_id], map: "vip_spin_rewards_user_id_index")
+}
+
+model vip_tiers {
+  id                       String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tiers_name               String            @unique(map: "vip_tiers_tiers_name_unique") @db.VarChar(255)
+  icon                     String            @db.VarChar(255)
+  order                    Int
+  level_up_bonus           Float             @default(0)
+  weekly_cashback          Boolean           @default(false)
+  weekly_cashback_min      Float             @default(0)
+  weekly_cashback_percent  Float             @default(0)
+  monthly_cashback         Boolean           @default(false)
+  monthly_cashback_min     Float             @default(0)
+  monthly_cashback_percent Float             @default(0)
+  no_fee_withdrawal        Boolean           @default(false)
+  created_at               DateTime          @default(now()) @db.Timestamp(6)
+  updated_at               DateTime          @default(now()) @db.Timestamp(6)
+  vip_levels               vip_levels[]
+  vip_spin_prizes          vip_spin_prizes[]
+
+  @@index([icon], map: "vip_tiers_icon_index")
+  @@index([order], map: "vip_tiers_order_index")
+  @@index([tiers_name, icon, order, created_at, updated_at], map: "vip_tiers_search_index")
+  @@index([tiers_name], map: "vip_tiers_tiers_name_index")
+}
+
+model withdraws {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String           @db.Uuid
+  currency_id      String           @db.Uuid
+  currency         String           @db.VarChar(50)
+  amount           Float            @default(0)
+  status           String           @db.VarChar(50)
+  payout_type      String           @db.VarChar(100)
+  description      String?          @default("") @db.VarChar(255)
+  gateway_order_id String?          @default("") @db.VarChar(255)
+  data             Json?            @default("{}")
+  created_at       DateTime         @default(now()) @db.Timestamp(6)
+  updated_at       DateTime         @default(now()) @db.Timestamp(6)
+  ag_payout_logs   ag_payout_logs[]
+  currencies       currencies       @relation(fields: [currency_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "withdraws_currency_id_currencies_id_fk")
+  users            users            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "withdraws_user_id_users_id_fk")
+
+  @@index([amount], map: "withdraws_amount_index")
+  @@index([created_at], map: "withdraws_created_at_index")
+  @@index([currency_id], map: "withdraws_currency_id_index")
+  @@index([currency], map: "withdraws_currency_index")
+  @@index([gateway_order_id], map: "withdraws_gateway_order_id_index")
+  @@index([payout_type], map: "withdraws_payout_type_index")
+  @@index([status], map: "withdraws_status_index")
+  @@index([updated_at], map: "withdraws_updated_at_index")
+  @@index([user_id, currency_id, status], map: "withdraws_user_currency_status_index")
+  @@index([user_id], map: "withdraws_user_id_index")
+}

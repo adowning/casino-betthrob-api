@@ -1,0 +1,4 @@
+import { pgTable, text, doublePrecision, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const agLogs = pgTable('ag-logs', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), player_unique_id: text('player_unique_id').notNull(), game_code: text('game_code').notNull(), round_id: text('round_id').default('').notNull(), currency_code: text('currency_code').default('').notNull(), type: text('type').default('BET').notNull(), status: text('status').default('accept').notNull(), order_no: text('order_no').default('').notNull(), bet_amount: doublePrecision('bet_amount').default(0).notNull(), win_amount: doublePrecision('win_amount').default(0).notNull(), is_end: boolean('is_end').default(false).notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

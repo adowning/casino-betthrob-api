@@ -1,0 +1,4 @@
+import { pgTable, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const passwordLogs = pgTable('password_logs', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), actor_id: text('actor_id').notNull(), ip: text('ip').default('').notNull(), user_agent: text('user_agent').notNull(), device: text('device').notNull(), os: text('os').default('Unknown').notNull(), browser: text('browser').default('Unknown').notNull(), country: jsonb('country'), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });

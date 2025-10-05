@@ -1,0 +1,4 @@
+import { pgTable, text, boolean, doublePrecision, integer, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const vipLevelUpBonuses = pgTable('vip_level_up_bonuses', { id: text('id').default(sql`gen_random_uuid()`).primaryKey(), user_id: text('user_id').notNull(), claimed: boolean('claimed').notNull(), amount: doublePrecision('amount').default(0).notNull(), level_name: text('level_name').notNull(), level_xp: integer('level_xp').notNull(), created_at: timestamp('created_at', { mode: 'date', precision: 3 }).defaultNow().notNull(), updated_at: timestamp('updated_at', { mode: 'date', precision: 3 }).defaultNow().notNull() });
